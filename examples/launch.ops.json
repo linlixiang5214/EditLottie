@@ -1,0 +1,6 @@
+[
+  {"layer":"Plane","move":"float","amp":9,"cycles":2},
+  {"layer":"Plane","move":"sway","pivot":[163,165],"amp":5},
+  {"layer":"Trail","move":"drift","amp":5,"cycles":2},
+  {"layer":"Dust","move":"pulse","pivot":[160,160],"amp":5,"cycles":2}
+]

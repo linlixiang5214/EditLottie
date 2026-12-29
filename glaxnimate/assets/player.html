@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<title>GenerateAni · 动画预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#112c38;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center;min-height:100svh;padding:20px}main{width:min(100%,900px);min-width:0}
+header,footer,nav,.row,.colors,.tools{display:flex;align-items:center;gap:12px}header,footer{justify-content:space-between}header{margin:0 4px 18px}
+.brand{font-size:19px;letter-spacing:-.65px;font-weight:720;gap:8px}small,#stats,output,.tag{font:12px ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}small,#stats{color:#516673}
+section{background:white;box-shadow:0 10px 30px #152d4310,0 0 1px #152d4333;border:1px solid #dce3e6;border-radius:24px;overflow:hidden}
+#stage{--bg:#dfeff0;background-color:var(--bg);position:relative;isolation:isolate;display:grid;place-items:center;transition:.2s;background-image:radial-gradient(#69979f26 .9px,transparent 1px);background-size:19px 19px}
+#stage.checker{background:conic-gradient(#e2e6eb 25%,white 0 50%,#e2e6eb 0 75%,white 0) 0 0/24px 24px}
+#film{width:100%;height:clamp(276px,calc(100svh - 326px),580px);margin:20px 0}
+#film svg{display:block}.colors{position:absolute;top:16px;right:16px;gap:9px;padding:9px 12px;border:1px solid #11394711;border-radius:22px;background:#fffffff0}
+button,select{border:0;cursor:pointer;color:inherit;background:transparent;font:inherit;font-weight:550;border-radius:24px;padding:8px 16px}
+button:hover,select:hover{background-color:#edf2f4}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #188282;outline-offset:3px}
+.colors button{width:18px;height:18px;padding:0;border:1px solid #23424f27}button[aria-pressed=true]{background:#133649;color:white}.colors button[aria-pressed=true]{outline:2px solid #16867f;outline-offset:2px}
+.tools{justify-content:space-between;padding:20px 24px 10px;flex-wrap:wrap}h1{font-size:19px;letter-spacing:-.45px;margin:0;max-width:100%;overflow-wrap:anywhere}
+nav{flex-wrap:wrap;gap:3px;padding:4px;background:#f1f4f6;border-radius:20px}nav button{font-size:13px;padding:7px 14px}
+footer{padding:10px 24px 22px;gap:18px}#play{display:grid;place-items:center;background:#007c72;color:white;width:46px;height:46px;flex:none;padding:0}#play:hover{background:#056860}#time{flex:1;min-width:48px;accent-color:#007c72;cursor:pointer}
+select{border:1px solid #d7dfe5;background:white;font-size:13px;padding:7px}output{white-space:nowrap;color:#445866}.tag{font-size:11px;letter-spacing:1.6px;color:#637986}
+aside{margin:16px 4px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#warning{color:#a53b20;margin:0 24px 18px}
+@media(max-width:660px){body{padding:10px}.tools,footer{padding-left:15px;padding-right:15px}#film{height:min(88vw,480px);margin:44px 0 0}#stats{font-size:10px}.colors{top:9px;right:9px}footer{gap:8px}#play{width:38px;height:38px}select{width:66px;padding:7px 2px}output{font-size:10px}.tag{display:none}header{flex-wrap:wrap}.tools{padding-top:14px}}
+</style>
+<main>
+<header><div class="row brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#0a776f"/><g transform="rotate(-32 16 16)"><ellipse cx="16" cy="16" rx="15" ry="5.5" fill="none" stroke="#a6f6d3" stroke-width="2.2"/><circle cx="26.6" cy="12" r="3.2" fill="#ffc55c"/></g></svg>GenerateAni</div><span id="stats"></span></header>
+<section>
+<div id="stage"><div id="film"></div><div class="colors" aria-label="画布背景"></div></div>
+<div class="tools"><h1></h1><nav aria-label="动作片段"></nav></div>
+<footer>
+<button id="play" aria-label="暂停"><svg width="20" height="20" viewBox="0 0 20 20"><path id="glyph" fill="currentColor"/></svg></button>
+<input type="range" id="time" aria-label="帧" min="0" max="100" value="0" step="1"><output></output>
+<select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+</footer><p id="warning" hidden></p>
+</section>
+<aside><small>空格 播放或暂停　← → 逐帧查看</small><span class="tag">LOTTIE WEB　/　OFFLINE</span></aside>
+</main>
+<script>/*__LICENSE__*/
+__LOTTIE__</script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), stage=$('#stage'), time=$('#time'), play=$('#play');
+const obj=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('__DATA__'),c=>c.charCodeAt(0))));
+const {ip,op,fr,w,h,markers=[],nm}=obj;
+$('h1').textContent=nm||'Animation';document.title=(nm||'Animation')+' · GenerateAni';
+$('#stats').textContent=w+' × '+h+'　/　'+fr+' FPS　/　'+((op-ip)/fr).toFixed(2)+' s';
+function select(group,btn){for(const node of group.children)node.setAttribute('aria-pressed',String(node===btn))}
+for(const [i,c] of ['#dfeff0','#fff','#11243b','transparent'].entries()){
+ const b=document.createElement('button');b.title=['雾蓝','白色','深蓝','透明网格'][i];b.setAttribute('aria-label',b.title);
+ b.style.background=c==='transparent'?'conic-gradient(#c3ccd4 25%,white 0 50%,#c3ccd4 0 75%,white 0)':c;
+ b.onclick=()=>{select($('.colors'),b);stage.style.setProperty('--bg',c);stage.classList.toggle('checker',i===3)};
+ $('.colors').append(b); if(!i)b.click();
+}
+const error=()=>{const el=$('#warning');el.hidden=false;el.textContent='此文件可能需要完整播放器或外部资源，请检查目标播放器。'};
+const player=lottie.loadAnimation({container:$('#film'),renderer:'svg',loop:false,autoplay:false,animationData:obj,rendererSettings:{preserveAspectRatio:'xMidYMid meet'}});
+player.addEventListener('data_failed',error);player.addEventListener('error',error);
+let from=ip,to=op,t=ip,paused=true,last=performance.now();
+function show(frame){t=Math.max(from,Math.min(to-.0001,frame));player.goToAndStop(t-ip,true);time.value=Math.floor(t);$('output').textContent=Math.floor(t)+' / '+(Math.ceil(to)-1)}
+function pause(v){paused=v;last=performance.now();play.setAttribute('aria-label',v?'播放':'暂停');$('#glyph').setAttribute('d',v?'M5 2L18 10L5 18Z':'M4 3H8V17H4ZM12 3H16V17H12Z')}
+for(const m of [{cm:'全部',tm:ip,dr:op-ip},...markers.filter(m=>m.dr>0)]){
+ const b=document.createElement('button');b.textContent=m.cm||'·';b.onclick=()=>{select($('nav'),b);from=m.tm;to=m.tm+m.dr;time.min=from;time.max=Math.ceil(to)-1;show(from);last=performance.now()};$('nav').append(b);
+}
+function begin(){$('nav').firstChild.click();pause(matchMedia('(prefers-reduced-motion: reduce)').matches);requestAnimationFrame(tick)}
+function tick(now){if(!paused)show(from+(t-from+Math.max(0,now-last)*fr*Number($('#speed').value)/1000)%(to-from));last=now;requestAnimationFrame(tick)}
+time.oninput=()=>{pause(true);show(Number(time.value))};play.onclick=()=>pause(!paused);
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT')return;
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();pause(!paused)}
+ if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();pause(true);show(Math.floor(t)+(e.key==='ArrowRight'?1:-1))}
+});
+document.addEventListener('visibilitychange',()=>last=performance.now());
+if(player.isLoaded)begin();else player.addEventListener('DOMLoaded',begin);
+</script></html>

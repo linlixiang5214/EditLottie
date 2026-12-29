@@ -1,0 +1,4 @@
+interface:
+  display_name: "GenerateAni · Glaxnimate"
+  short_description: "用简短动作指令制作、局部修改和验证 Lottie 矢量动画"
+  default_prompt: "用 $glaxnimate 制作或修改动画，先看图层摘要，完成后检查动作衔接并生成离线预览。"

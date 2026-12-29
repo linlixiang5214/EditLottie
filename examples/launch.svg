@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <g id="Dust">
+    <path fill="#f9aa33" d="M83 64 Q85 81 99 83 Q85 85 83 102 Q80 85 66 83 Q80 81 83 64Z"/>
+    <path fill="#18b29f" d="M248 204 Q250 216 260 218 Q250 220 248 232 Q246 220 236 218 Q246 216 248 204Z"/>
+    <circle cx="161" cy="53" r="5" fill="#19bba1"/>
+    <circle cx="44" cy="191" r="4" fill="#f9aa33"/>
+    <circle cx="213" cy="269" r="5" fill="#f9aa33"/>
+  </g>
+  <g id="Trail" fill="none" stroke="#1c8f85" stroke-linecap="round" stroke-width="6">
+    <path d="M115 236 Q103 248 94 254 M80 260 C42 270 50 224 74 235 C94 244 68 281 31 272"/>
+  </g>
+  <g id="Plane" stroke="#15364c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#fdfaf2" d="M53 145 L268 59 L204 248 L147 192 L116 216 L111 169 Z"/>
+    <path fill="#42d8b6" d="M111 169 L268 59 L147 192 L116 216 Z"/>
+    <path fill="#137d83" d="M116 216 L128 179 L147 192 Z"/>
+    <path fill="#aff1dc" d="M128 179 L268 59 L204 248 Z"/>
+    <path fill="none" stroke="#ffffff" stroke-width="8" d="M171 179 L233 105"/>
+  </g>
+</svg>
